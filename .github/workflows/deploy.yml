@@ -1,0 +1,49 @@
+name: Deploy SW Cerpen to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'SW_Cerpen_Script_Studio_V*_Source.zip'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: sw-cerpen-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Extract latest SW Cerpen ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP=$(find . -maxdepth 1 -type f -name 'SW_Cerpen_Script_Studio_V*_Source.zip' | sort -V | tail -n 1)
+          test -n "$ZIP"
+          unzip -tq "$ZIP"
+          mkdir -p public
+          unzip -oq "$ZIP" -d public
+          test -s public/index.html
+          test -s public/sw.js
+          test -s public/manifest.webmanifest
+          node --check public/sw.js
+          touch public/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        
