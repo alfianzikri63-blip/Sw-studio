@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'SW_Cerpen_Script_Studio_V*_Source.zip'
-      - '.github/workflows/deploy.yml'
+      - 'SW-Cerpen-PWA.zip'
+      - '.github/workflows/deploy-cerpen.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,12 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Extract latest SW Cerpen ZIP
+      - name: Extract SW Cerpen ZIP
         shell: bash
         run: |
           set -euo pipefail
-          ZIP=$(find . -maxdepth 1 -type f -name 'SW_Cerpen_Script_Studio_V*_Source.zip' | sort -V | tail -n 1)
-          test -n "$ZIP"
+          ZIP=SW-Cerpen-PWA.zip
+          test -f "$ZIP"
           unzip -tq "$ZIP"
           mkdir -p public
           unzip -oq "$ZIP" -d public
@@ -46,4 +46,3 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        
